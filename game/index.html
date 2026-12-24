@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>열세 번째 종소리</title>
+<meta name="claude:search" content="한국어 도트풍 탑뷰 턴제 RPG의 Stage 1. 사라진 여동생을 찾아 축제 마을, 안개 숲, 종탑을 지나며 대화하고 싸운다. 시간 게이지 전투, 동료 합체기, 중간보스와 최종보스가 있고 휴대폰 터치와 키보드로 플레이한다. Pixel art top-down JRPG game, active time battle, retro 16-bit style.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700}
+:root{color-scheme:dark;--ink:#fbeed2;--win:#321840;--deep:#1c0d28;--line:#e9cf9c;--red:#d9473d;--teal:#3aa39b;--dim:#c9aebb}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);overscroll-behavior:none}
+body{color:var(--ink);font:16px/1.5 Galmuri11,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #ffe08a;outline-offset:-1px}button:disabled{opacity:.42;cursor:default}
+#app{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
+#screen{position:relative;flex:1;overflow:hidden;background:#0c0614}
+#cv{display:block;image-rendering:pixelated}
+.win,#dlg,#menu,#over{background:var(--win);border:3px solid var(--line);border-radius:6px;box-shadow:0 0 0 3px var(--deep),inset 0 0 0 2px #5b2e62}
+#hud{position:absolute;inset:0;pointer-events:none}
+#obj{position:absolute;left:10px;top:10px;max-width:calc(100% - 170px);background:#1c0d28d9;padding:5px 10px;border-radius:4px;font-size:14px;line-height:1.35}
+#hud nav{position:absolute;right:10px;top:10px;display:flex;gap:6px;pointer-events:auto}
+#hud nav button{height:44px;padding:0 10px;font-size:13px;background:#1c0d28d9;border:2px solid #8a6476;border-radius:4px}
+#app[data-mode=battle] #obj,#app[data-mode=battle] #menuBtn{display:none}
+#toast{position:absolute;left:50%;top:64px;translate:-50% 0;width:max-content;max-width:92%;background:#fbeed2;color:#32183f;padding:7px 14px;border-radius:4px;font-size:14px;line-height:1.4;text-align:center;z-index:6;pointer-events:none}
+#hint{position:absolute;left:10px;top:46px;max-width:calc(100% - 100px);background:#1c0d28d9;padding:5px 10px;border-radius:4px;font-size:13px}
+#big{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:clamp(40px,11vmin,76px);text-shadow:0 4px 0 #1c0d28,0 -2px 0 #1c0d28,3px 0 0 #1c0d28,-3px 0 0 #1c0d28;pointer-events:none;z-index:5;padding-bottom:20%}
+#big.go{animation:pop .35s steps(5)}@keyframes pop{from{transform:scale(1.7);opacity:0}}
+#count{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:3px;background:#1c0d28d9;border-radius:4px;padding:5px 9px;font-size:13px}
+#count i{width:9px;height:15px;background:#5b3a58;border-radius:4px 4px 1px 1px}#count i.on{background:#f0c25c}#count.warn i.on{background:var(--red)}#count b{margin-left:5px;font-size:16px;min-width:1.3em}#count span{margin-right:4px}
+#dlg{position:absolute;left:10px;right:10px;bottom:10px;max-width:680px;margin:auto;min-height:126px;padding:12px 14px 14px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;z-index:8;cursor:pointer}
+#face{grid-row:1/3;width:96px;height:96px;image-rendering:pixelated;background:#7a3a5c;border:2px solid var(--line);border-radius:4px}#who{color:#ffcf7a;font-weight:700}#txt{margin:0;min-height:3em;word-break:keep-all;overflow-wrap:anywhere}
+#dlg.nar{grid-template-columns:1fr}#dlg.nar #txt{text-align:center;align-self:center}#more{position:absolute;right:12px;bottom:6px;width:0;border:7px solid transparent;border-top-color:var(--line);border-bottom:0;animation:bl .8s steps(2) infinite}@keyframes bl{50%{opacity:.2}}
+#fade{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:7}
+#deck{position:relative;height:clamp(236px,40%,330px);background:#4a2348;border-top:4px solid #2c1434;box-shadow:inset 0 4px 0 #74405f}
+#app[data-mode=title] #deck{display:none}
+#fieldPad{height:100%;display:flex;justify-content:space-between;align-items:center}
+#pad{flex:1;height:100%;display:grid;place-items:center;touch-action:none;cursor:grab}
+#base{width:132px;height:132px;border-radius:50%;background:#2c1434;border:4px solid #74405f;display:grid;place-items:center}#nub{width:62px;height:62px;border-radius:50%;background:#e9cf9c;box-shadow:inset 0 -7px 0 #b18f64;pointer-events:none}
+#aBtn{width:104px;height:104px;margin:0 9vw 0 4vw;border-radius:50%;background:#8f3440;border:4px solid #2c1434;box-shadow:inset 0 -8px 0 #6a2434;font-weight:700;touch-action:none}#aBtn.on{background:var(--red);box-shadow:inset 0 -8px 0 #a02c34}#aBtn:active{box-shadow:none}
+#bat{height:100%;display:grid;grid-template-rows:auto 1fr;gap:8px;padding:10px}
+#party{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.card{background:var(--deep);border:2px solid #74405f;border-radius:4px;padding:5px 8px;font-size:13px;line-height:1.3;display:grid;gap:2px}.card>b{white-space:nowrap;overflow:hidden}.card.now{border-color:#ffe08a;background:#532a52}.card.ko{opacity:.45}
+.bar{display:block;height:6px;background:#4c2c4c;border-radius:2px;overflow:hidden}.bar b{display:block;height:100%;background:#5fc27e}.mp b{background:#5aa9dc}.tm b{background:#c98f45}.full .tm b{background:#ffe08a}
+#cmd{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(44px,1fr);gap:6px;overflow-y:auto;touch-action:pan-y}
+#cmd button{background:var(--win);border:2px solid var(--line);border-radius:4px;padding:3px 8px;line-height:1.25;min-height:44px}#cmd small{display:block;font-size:13px;color:var(--dim);line-height:1.2}#cmd .back{background:transparent;border-color:#8a6476}#cmd .hot:not(:disabled){background:var(--red);border-color:#ffe08a}#cmd .hot small{color:#ffe9d0}
+#cmd button:hover:not(:disabled),#title button:hover{filter:brightness(1.18)}
+.land #screen{position:absolute;inset:0}.land #deck{position:absolute;left:0;right:0;bottom:0;height:auto;background:none;border:0;box-shadow:none;pointer-events:none}.land #fieldPad{height:62vh;align-items:flex-end}.land #pad{flex:0 0 44%;pointer-events:auto;place-items:end start;padding:0 0 22px 26px}.land #base{opacity:.72}.land #aBtn{pointer-events:auto;width:88px;height:88px;margin:0 30px 34px;opacity:.9}
+.land #bat{pointer-events:auto;grid-template:auto/minmax(0,5fr) minmax(0,6fr);height:auto;background:#4a2348e8;border-top:3px solid var(--line);padding:8px max(10px,calc(50% - 520px))}.land #cmd{grid-template-columns:repeat(3,1fr);max-height:112px;grid-auto-rows:minmax(48px,auto)}.land #party{align-items:start}
+#app[data-mode=battle] #toast{top:92px}.land #dlg{bottom:14px}
+@media(hover:hover) and (pointer:fine){.land #fieldPad{display:none}}
+#title{position:absolute;inset:0;z-index:4;padding:7vh 6vw;display:flex;flex-direction:column;align-items:flex-start}
+h1{margin:0;font-size:clamp(38px,11vmin,84px);line-height:1.08;text-shadow:0 4px 0 #241238,3px 0 0 #241238,-3px 0 0 #241238,0 -3px 0 #241238;word-break:keep-all;max-width:6em}#title p{margin:12px 0 0;font-size:17px;text-shadow:0 2px 0 #241238;max-width:19em;word-break:keep-all}
+#title div{margin-top:auto;display:grid;gap:10px;width:min(270px,100%)}#title button,#over button,#ending button,#menu footer button{height:52px;background:var(--win);border:3px solid var(--line);border-radius:5px;font-weight:700;padding:0 18px}#title #contBtn,#title #contBtn[hidden]+#newBtn,#over #retry{background:var(--red)}#sure{font-size:14px;margin:0!important}
+#menu{position:absolute;inset:12px;max-width:760px;margin:auto;z-index:9;padding:16px;overflow-y:auto;touch-action:pan-y}#menu h2{margin:0 0 8px;font-size:18px;color:#ffcf7a}#mParty{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:16px}.mem,#mItems button{display:grid;gap:3px;text-align:left;background:var(--deep);border:2px solid #74405f;border-radius:4px;padding:9px 11px;font-size:14px;line-height:1.35}.mem>b{font-size:17px}#menu small{color:var(--dim);font-size:13px}#mItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}#mItems .sel{border-color:#ffe08a;background:#532a52}#mTip{color:#ffe08a;min-height:1.5em;margin:6px 0}#mKeep{font-size:14px;margin:4px 0 14px}#menu footer{display:flex;gap:8px;flex-wrap:wrap}
+#over{position:absolute;inset:0;margin:auto;width:min(330px,90%);height:max-content;padding:22px;z-index:9;text-align:center;display:grid;gap:10px}#over h2{margin:0;font-size:24px}#over p{margin:0}
+#ending{position:absolute;inset:0;z-index:10;background:#1c0d28;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px}#ending h2{font-size:clamp(34px,9vmin,60px);line-height:1.1;margin:0}#ending p{margin:0;max-width:26em;word-break:keep-all}#endStat{color:#ffcf7a}
+@media(prefers-reduced-motion:reduce){#big.go,#more{animation:none}}
+@media(min-width:700px) and (min-height:560px){#face{width:128px;height:128px}}
+</style></head><body>
+<div id="app" data-mode="title">
+  <div id="screen">
+    <canvas id="cv" aria-label="게임 화면"></canvas>
+    <div id="hud" hidden><div id="obj"></div><div id="hint" hidden></div><div id="count" hidden></div><nav><button id="sndBtn">소리 켬</button><button id="menuBtn">메뉴</button></nav></div>
+    <div id="big" hidden></div><div id="toast" role="status" hidden></div>
+    <div id="dlg" hidden><canvas id="face" width="64" height="64"></canvas><div id="who"></div><p id="txt"></p><span id="more"></span></div>
+    <div id="fade"></div>
+    <div id="title"><h1>열세 번째 종소리</h1><p>종이 열세 번 울리면, 한 사람이 모두의 기억에서 사라진다.</p><div><p id="sure" hidden>저장된 모험이 지워집니다. 처음부터 할까요?</p><button id="contBtn" hidden>이어하기</button><button id="newBtn">모험 시작</button></div></div>
+  </div>
+  <div id="deck"><div id="fieldPad" hidden><div id="pad"><div id="base"><div id="nub"></div></div></div><button id="aBtn">확인</button></div><div id="bat" hidden><div id="party"></div><div id="cmd"></div></div></div>
+  <div id="menu" hidden><h2>동료</h2><div id="mParty"></div><h2>가방</h2><div id="mItems"></div><p id="mTip"></p><p id="mKeep"></p><footer><button id="mClose">닫기</button><button id="mTitle">저장하고 타이틀로</button></footer></div>
+  <div id="over" hidden><h2>쓰러졌다…</h2><p>나무 방울 소리가 희미하게 들린다.</p><button id="retry">이 전투 다시 하기</button><button id="reload">마지막 저장으로</button></div>
+  <div id="ending" hidden><h2>Stage 1 끝</h2><p>종탑은 하나가 아니었다. 동쪽에서 또 다른 종이 울린다.</p><p id="endStat"></p><button id="endBtn">타이틀로</button></div>
+</div>
+<script src="art.js"></script><script src="art-chars.js"></script><script src="art-world.js"></script><script src="art-battle.js"></script><script src="sound.js"></script><script src="data.js"></script><script src="game.js"></script><script src="battle.js"></script><script src="story.js"></script>
+</body></html>
