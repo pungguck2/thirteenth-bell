@@ -17,7 +17,7 @@ public class MainActivity extends Activity {
     static final long WAIT = 25000; // 이보다 오래 걸리면 기존 버전으로 시작하고, 받은 것은 다음 실행에 쓴다
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private WebView web; private TextView note; private FrameLayout box; private Updater up; private volatile File dir; private boolean started, shown; private long back;
+    private WebView web; private TextView note; private FrameLayout box; private Updater up; private volatile File dir; private boolean started; private long back;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); box = new FrameLayout(this); box.setBackgroundColor(Color.rgb(28, 13, 40));
@@ -42,16 +42,16 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) { return serve(q.getUrl()); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !HOST.equals(q.getUrl().getHost()); }
+            @Override public void onPageFinished(WebView v, String url) { check(); }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
         });
-        box.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl("https://" + HOST + "/index.html"); ui.postDelayed(this::check, 8000); full();
+        box.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl("https://" + HOST + "/index.html"); full();
     }
 
-    /** 받은 버전이 켜지지 않으면 그 버전을 버리고 앱에 든 버전으로 돌아간다 */
+    /** 로딩이 끝났는데 게임이 준비되지 않았으면 그 버전을 버리고 이전 버전으로 돌아간다. 느린 기기를 불량으로 보지 않도록 시간으로 판단하지 않는다 */
     private void check() {
         if (web == null || dir == null) return;
-        if (!shown) { ui.postDelayed(this::check, 8000); return; } // 화면이 꺼져 있으면 판단을 미룬다
-        web.evaluateJavascript("typeof G==='object'&&typeof newGame==='function'&&G.t>0", v -> { if ("true".equals(v)) return; try { new File(dir, "bad").createNewFile(); } catch (IOException e) { return; } dir = up.installed(); web.reload(); });
+        web.evaluateJavascript("window.appReady===1", v -> { if (!"false".equals(v) || dir == null || web == null) return; try { new File(dir, "bad").createNewFile(); } catch (IOException e) { return; } dir = up.installed(); web.reload(); });
     }
 
     private WebResourceResponse serve(Uri u) {
@@ -66,8 +66,8 @@ public class MainActivity extends Activity {
         else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) full(); }
-    @Override protected void onPause() { super.onPause(); shown = false; if (web != null) { web.onPause(); web.pauseTimers(); } }
-    @Override protected void onResume() { super.onResume(); shown = true; if (web != null) { web.resumeTimers(); web.onResume(); } }
+    @Override protected void onPause() { super.onPause(); if (web != null) { web.onPause(); web.pauseTimers(); } }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.resumeTimers(); web.onResume(); } }
     @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); if (web != null) { box.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
     @Override public void onBackPressed() { if (web == null) { finish(); return; } web.evaluateJavascript("!!(window.appBack&&appBack())", v -> { if ("true".equals(v)) return; long n = SystemClock.uptimeMillis(); if (n - back < 2200) finish(); else { back = n; Toast.makeText(this, "한 번 더 누르면 종료합니다", Toast.LENGTH_SHORT).show(); } }); }
 }

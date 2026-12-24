@@ -182,4 +182,4 @@ function bust(k, mood = '', shut = 0, talk = 0, bare = 0) {
   if (o.hat === 'scarf') { P(K4[2], [13, 28], [14, 12], [24, 3], [40, 3], [50, 12], [51, 28], [46, 18], [32, 13], [18, 18]); P(K4[1], [40, 3], [50, 12], [51, 28], [46, 18], [38, 14]); P(K4[3], [18, 12], [26, 6], [34, 5], [24, 11]);[[22, 8], [32, 7], [42, 10], [17, 17]].forEach(([x, y]) => p.r(x, y, 2, 2, '#c84e48')); }
   const fig = softLine(p, .8); if (bare) return fig; const c = mk(64, 64), g = c.getContext('2d'), bg = ramp(mix(o.hatC || o.top, '#6a3a6a', .45)); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = 1.35 - Math.hypot(x - 20, y - 14) / 52 + ((x + y) % 2 ? .09 : -.09); g.fillStyle = v > 1 ? mix(bg[2], bg[3], .35) : v > .62 ? bg[2] : bg[1]; g.fillRect(x, y, 1, 1); } g.drawImage(fig, 0, 0); return c;
 }
-const FACE = {}, faceOf = (k, m = '', s = 0, t = 0, b = 0) => FACE[[k, m, +s, +t, b]] ||= bust(k, m, s, t, b);
+const FACE = {}, faceOf = (k, m = '', s = 0, t = 0, b = 0) => FACE[[k, m, +s, +t, b]] = FACE[[k, m, +s, +t, b]] || bust(k, m, s, t, b);

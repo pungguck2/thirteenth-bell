@@ -123,7 +123,7 @@ function camTo(now) {
 function drawActor(a, X, Y) {
   if (a.hide) return; if (a.form) { drawGiant(a, X, Y); if (a.form > .5) return; }
   const S = SPR[a.k], mn = S.side[2] === S.side[0]; if (a.anim) a.w = (a.w || 0) + 1; const ph = a.anim ? [1, 0, 2, 0][Math.floor(a.w / 8) % 4] : a.ph !== undefined ? Math.floor(G.t / 420 + a.ph) % 2 : 0, breath = !a.anim && !a.ko && a.k !== 'bell' ? Math.floor(G.t / 420 + a.x) % 2 : 0;
-  const L = a.dir === 'left', act = S.act && B && !a.anim && !a.ko && (a.pose === 'win' || L || a.dir === 'right') ? S.act[a.pose || 'ready'] : null, base = S[a.dir][mn || a.anim ? ph : 0], im = act ? (L && a.pose !== 'win' ? act.fl ||= flip(act.im) : act.im) : base, w = im.width, h = im.height, oy = h - 2;
+  const L = a.dir === 'left', act = S.act && B && !a.anim && !a.ko && (a.pose === 'win' || L || a.dir === 'right') ? S.act[a.pose || 'ready'] : null, base = S[a.dir][mn || a.anim ? ph : 0], im = act ? (L && a.pose !== 'win' ? act.fl = act.fl || flip(act.im) : act.im) : base, w = im.width, h = im.height, oy = h - 2;
   const x = Math.round(a.x - X), y = Math.round(a.y - Y), al = a.al ?? 1; let rl = null;
   if (a.k !== 'bell' && !a.ko && al > .5) rl = castShadow(im, x, y, X, Y, oy);
   cx.globalAlpha = al * .4; cx.fillStyle = '#12081e'; const sw = a.k === 'bell' ? 24 : w > 40 ? 15 : 9; if (a.k !== 'bell') { cx.fillRect(x - sw, y - 2, sw * 2, 3); cx.fillRect(x - sw + 2, y - 3, sw * 2 - 4, 5); } cx.globalAlpha = al;

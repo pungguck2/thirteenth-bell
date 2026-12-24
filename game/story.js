@@ -72,3 +72,5 @@ async function mordenEvent() {
   window.claude?.hot?.snapshot?.(() => ({ save: readSave() }));
   if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 }
+// 앱이 새 버전이 제대로 켜졌는지 확인하는 표시. 항상 마지막 스크립트의 마지막 줄에 둔다
+window.appReady = 1;
